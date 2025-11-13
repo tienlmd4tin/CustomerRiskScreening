@@ -9,9 +9,9 @@ public static class WeatherforecastEndpoint
         const string tag = "Weather";
         var group = builder.MapGroup("/weather");
 
-        group.MapGet("/weatherforecast", (WeatherService services) =>
+        group.MapGet("/weatherforecast", async (WeatherService services) =>
         {
-            return services.WeatherforecastHandle();
+            return await services.WeatherforecastHandle();
         })
         .WithTags(tag);
     }

@@ -1,31 +1,25 @@
 ﻿using Application.Abstractions;
+using Application.Weathers.GetWeather;
+using MediatR;
+using System.Dynamic;
 
 namespace WebApi.Services;
 
-public sealed class WeatherService()
+public sealed class WeatherService(ISender sender)
 {
-    public ApiResponse<dynamic> WeatherforecastHandle()
+    public async Task<ApiResponse<dynamic>> WeatherforecastHandle()
     {
-        var summaries = new[]
+        var weatherRq = new GetWeatherQuery();
+        var weatherRs = await sender.Send(weatherRq);
+
+        if (weatherRs != null && weatherRs.IsSuccess)
         {
-            "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-        };
-
-        var forecast = Enumerable.Range(1, 5).Select(index =>
-                new WeatherForecast
-                (
-                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                    Random.Shared.Next(-20, 55),
-                    summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-
-        return new ApiResponse<dynamic>(0, "Success", forecast, "Get weatherforecast successfully");
+            return new ApiResponse<dynamic>(0, "Success", weatherRs.Value, "Get weatherforecast successfully");
+        }
+        else
+            return new ApiResponse<dynamic>(1, "Failure", new ExpandoObject(), weatherRs?.Error != null
+            ? $"{weatherRs.Error.Code} - {weatherRs.Error.Name}"
+                : "Error when getting weatherforecast");
     }
-}
-
-internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
 }
 

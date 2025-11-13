@@ -25,6 +25,7 @@ internal sealed class RiskEvaluationQueryHandler(
     {
         var results = new ConcurrentBag<RiskMatchResult>();
         var rules = await riskRuleCacheService.GetRiskRuleListAsync();
+        var cts = new CancellationTokenSource();
 
         Parallel.ForEach(rules, async rule =>
         {
@@ -38,6 +39,12 @@ internal sealed class RiskEvaluationQueryHandler(
 
                 if (result != null)
                     results.Add(result);
+
+                if (useEarlyExit && results.Any())
+                {
+                    cts.Cancel(); // dừng toàn bộ các thread song song
+                    return;
+                }
             }
         });
 
