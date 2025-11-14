@@ -11,6 +11,8 @@ internal class RiskRecordCacheService(
 {
     public async Task InitializeAsync()
     {
+        // Loop through RiskRecordMapList and get data push to cache
+
         // Mock cho các loại RiskType khác nhau
         var mockData = new List<RiskRecordDynamic>
         {

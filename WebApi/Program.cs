@@ -29,6 +29,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.Configure<RiskMapSetting>(builder.Configuration.GetSection(RiskMapSetting.SectionName));
 
 builder.Services.AddScoped<WeatherService>();
+builder.Services.AddScoped<RiskCacheService>();
 builder.Services.AddHostedService<RiskCacheInitializerService>();
 
 var app = builder.Build();
@@ -45,6 +46,7 @@ app.UseSerilogRequestLogging();
 
 //mapping endpoints
 app.MapWeatherforecastEndpoint();
+app.MapRiskCacheEndpoint();
 
 //mapping healthcheck endpoint
 app.MapHealthChecks("/health");

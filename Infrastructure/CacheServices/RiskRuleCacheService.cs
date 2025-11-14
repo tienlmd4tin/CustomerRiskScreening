@@ -12,6 +12,8 @@ internal class RiskRuleCacheService(
 {
     public async Task InitializeAsync()
     {
+        // Get All Config Rule and push to the cache
+
         // Mock data
         var mockRules = new List<RiskRuleConfig>
         {
